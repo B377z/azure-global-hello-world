@@ -11,6 +11,11 @@ terraform {
       source  = "hashicorp/random"
       version = "~> 3.6"
     }
+
+    time = {
+      source  = "hashicorp/time"
+      version = "~> 0.12"
+    }
   }
 }
 
@@ -27,4 +32,13 @@ provider "azurerm" {
   }
 
   subscription_id = var.subscription_id
+}
+
+resource "time_static" "created" {}
+
+resource "random_string" "deployment_id" {
+  length  = 6
+  upper   = false
+  numeric = true
+  special = false
 }
