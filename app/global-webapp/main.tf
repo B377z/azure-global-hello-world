@@ -10,7 +10,7 @@ locals {
     cacn = {
       display_name       = "Canada Central"
       location           = "canadacentral"
-      message            = "Running in Canada Central!"
+      hello_message      = "Running in Canada Central!"
       vnet_address_space = "10.90.0.0/16"
       public_subnet_a    = "10.90.1.0/24"
       public_subnet_b    = "10.90.2.0/24"
@@ -18,7 +18,7 @@ locals {
     caea = {
       display_name       = "Canada East"
       location           = "canadaeast"
-      message            = "Running in Canada East!"
+      hello_message      = "Running in Canada East!"
       vnet_address_space = "10.91.0.0/16"
       public_subnet_a    = "10.91.1.0/24"
       public_subnet_b    = "10.91.2.0/24"

@@ -1,0 +1,88 @@
+#cloud-config
+# =============================================================================
+# CLOUD-INIT CONFIGURATION
+# =============================================================================
+# This script runs automatically when the VM first boots up.
+# It installs Nginx web server and creates a custom HTML page.
+# =============================================================================
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - nginx
+
+write_files:
+  - path: /tmp/index-template.html
+    permissions: '0644'
+    content: |
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Global Hello World App</title>
+          <style>
+              body {
+                  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                  color: white;
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+                  height: 100vh;
+                  margin: 0;
+              }
+              .container {
+                  text-align: center;
+                  background: rgba(0, 0, 0, 0.5);
+                  padding: 50px;
+                  border-radius: 20px;
+                  backdrop-filter: blur(10px);
+                  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+              }
+              h1 {
+                  font-size: 3em;
+                  margin-bottom: 20px;
+                  animation: fadeIn 1s;
+              }
+              .region {
+                  font-size: 2em;
+                  color: #ffd700;
+                  margin-top: 20px;
+                  font-weight: bold;
+              }
+              .hostname {
+                  font-size: 1em;
+                  margin-top: 30px;
+                  opacity: 0.8;
+              }
+              @keyframes fadeIn {
+                  from { opacity: 0; transform: translateY(-20px); }
+                  to { opacity: 1; transform: translateY(0); }
+              }
+          </style>
+      </head>
+      <body>
+          <div class="container">
+              <h1>🌍 ${hello_message} 🌍</h1>
+              <div class="region">Served from: ${region_name}</div>
+              <div class="hostname">Hostname: HOSTNAME_PLACEHOLDER</div>
+              <div class="hostname">Server IP: SERVERIP_PLACEHOLDER</div>
+          </div>
+      </body>
+      </html>
+
+runcmd:
+  - systemctl enable nginx
+  - systemctl start nginx
+  - |
+    # Generate actual HTML with real values
+    HOSTNAME=$(hostname)
+    SERVERIP=$(hostname -I | awk '{print $1}')
+    sed -e "s/HOSTNAME_PLACEHOLDER/$HOSTNAME/g" \
+        -e "s/SERVERIP_PLACEHOLDER/$SERVERIP/g" \
+        /tmp/index-template.html > /var/www/html/index.html
+    chmod 644 /var/www/html/index.html
+  - systemctl restart nginx
+  - echo "Web Server setup complete. Serving content from ${hello_message} region." > /tmp/cloud-init-complete.txt
